@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandarin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5fafd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1720" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5fafd; --card:#ffffff; --ink:#1a1a1a; --blue:#3f75ad; --border:#e1e8ee;
+  --field:#f5fafd; --grey:#707070; --outline:#1a1a1a; --red:#d64541;
+  box-sizing:border-box;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0f1720; --card:#16202b; --ink:#e8edf2; --blue:#7fb0e3; --border:#26323f; --field:#0f1720; --grey:#9aa4ae; --outline:#c9d2db; --red:#ef6b66; }
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:"Roboto Slab",Rockwell,Georgia,serif; font-size:16px; line-height:1.4;
+  padding:0 env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+  -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+}
+main{max-width:760px;margin:0 auto;padding:0 16px 32px}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 0 12px}
+h1{margin:0;font-weight:400;text-transform:uppercase;color:var(--blue);font-size:22px;line-height:1.2;flex:1}
+h2{font-weight:600;font-size:18px;margin:0}
+.muted{color:var(--grey)}
+[hidden]{display:none !important}
+button,select{font:inherit;font-size:16px;color:var(--ink)}
+button{background:var(--field);border:2px solid var(--outline);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px;transition:transform .08s,filter .08s}
+button:active{transform:scale(.96);filter:brightness(.93)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--blue);border-color:var(--blue);color:var(--card);font-weight:600}
+button.link{border:0;background:none;padding:4px 6px;min-height:0;color:var(--blue);text-decoration:underline}
+select{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:8px 10px;min-height:44px;min-width:0;max-width:100%}
+.seg{display:inline-flex;border:2px solid var(--outline);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 12px;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--blue);color:var(--card);font-weight:600}
+.panel{background:var(--card);border:2px solid var(--border);border-radius:12px;margin-bottom:14px}
+.row{display:flex;gap:8px 16px;align-items:center;flex-wrap:wrap}
+
+/* the card */
+.status{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;color:var(--grey);font-size:15px;font-variant-numeric:tabular-nums}
+#progress{height:2px;background:var(--border)}
+#progress i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.card{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px}
+.question{margin:auto 0;padding:20px 0;font-size:clamp(26px,5vw,40px);line-height:1.25;overflow-wrap:anywhere}
+.example{line-height:1.5;overflow-wrap:anywhere;max-width:100%}
+.example u{text-decoration-color:var(--blue);text-underline-offset:.18em;text-decoration-thickness:2px}
+.example.question{font-size:clamp(22px,3.6vw,30px)}
+.hanzi{display:block;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--grey);margin-top:.25em}
+.translation{font-size:17px;color:var(--grey);margin-top:8px}
+.gap{font-size:18px;margin:0 0 20px}
+.answer{font-size:20px;margin:0 0 16px}
+.card-origin{font-size:14px;color:var(--grey);margin:0 0 14px}
+.listen{border:0;background:none;padding:4px 6px;min-height:0;color:var(--blue);text-decoration:underline;margin:0 0 14px}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.actions small{display:block;font-size:12px;font-weight:400;opacity:.8}
+.actions .again{border-color:var(--red);color:var(--red)}
+
+.settings{margin-bottom:14px}
+.settings label{display:flex;align-items:center;gap:8px;color:var(--grey);font-size:15px;min-width:0}
+#counts{font-variant-numeric:tabular-nums}
+
+/* lessons */
+.lessons{padding:14px 16px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:0}
+th{font-weight:400;font-size:14px;color:var(--grey)}
+th:first-child,td:first-child{text-align:left}
+td label{display:flex;align-items:center;gap:9px;min-height:30px;cursor:pointer}
+td input{accent-color:var(--blue);width:17px;height:17px;flex:none;margin:0}
+.subgroup label{padding-left:26px}
+@media(max-width:520px){ .card{min-height:280px} .actions button{padding:8px 11px} }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Mandarin</h1>
+  <div class="seg" aria-label="Mode"><button id="review">Review</button><button id="test">Test</button></div>
+</header>
+
+<section class="panel">
+  <div class="status"><span id="counts"></span><span id="count"></span></div>
+  <div id="progress"><i></i></div>
+  <div class="card" id="card" aria-live="polite"></div>
+</section>
+
+<div class="row settings">
+  <label>Cards <select id="direction"><option value="both">Both ways</option><option value="read">Mandarin to English</option><option value="speak">English to Mandarin</option></select></label>
+  <label>Voice <select id="voice"></select></label>
+</div>
+<p class="muted" id="storage" hidden>This browser won't let the page save anything, so progress is lost when you close it.</p>
+
+<section class="panel lessons">
+  <div class="row"><h2 style="flex:1">Lessons</h2><button class="link" id="allLessons">All</button><button class="link" id="clearLessons">None</button></div>
+  <table><thead><tr><th scope="col"></th><th scope="col">New</th><th scope="col">Due</th><th scope="col">Later</th></tr></thead><tbody id="lessonRows"></tbody></table>
+</section>
+</main>
+<script src="deck.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
