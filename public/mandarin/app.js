@@ -82,6 +82,58 @@ function updateRows(directional, records, now) {
 }
 const day = 86400000;
 let shown = null, revealed = false, timer;
+
+// Progress also lives in Supabase (tools/supabase/mandarin_schema.sql), under a random code kept in this
+// browser. The same code on another device shares it. localStorage stays the working copy, so the page
+// still works offline and catches up on the next sync.
+const SB = {
+  url: 'https://wgysofnocxigucqocxed.supabase.co', key: 'sb_publishable_m9npQPFI2rwsFo40wY9FMg_rKHZxf80',
+  hosts: ['alexwp.com', 'www.alexwp.com', 'localhost', '127.0.0.1']
+};
+const online = SB.hosts.includes(location.hostname);
+function newCode() {
+  const letters = 'abcdefghijkmnpqrstuvwxyz23456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)), n => letters[n % 32]).join('');
+}
+let code = load('sync', null);
+if (!code) { code = newCode(); save('sync', code); }
+$('code').value = code;
+$('code').onchange = () => {
+  const typed = $('code').value.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 40);
+  if (typed.length >= 10) { code = typed; save('sync', code); sync(); }
+  $('code').value = code;
+};
+function localRecords() {
+  const out = {};
+  for (const card of cards) {
+    const record = load('srs.' + card.id, null);
+    if (record) out[card.id] = {span: record.span, due: record.due, at: record.at || 1};
+  }
+  return out;
+}
+// Sends the given records (everything, by default) and takes back whatever the server has that is newer.
+async function sync(records = localRecords()) {
+  if (!online) { $('syncState').textContent = ''; return; }
+  const asked = code;
+  try {
+    const response = await fetch(SB.url + '/rest/v1/rpc/mandarin_sync', {
+      method: 'POST',
+      headers: {apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json'},
+      body: JSON.stringify({p_code: asked, p_records: records})
+    });
+    if (!response.ok) throw new Error(response.status);
+    const stored = await response.json();
+    if (asked !== code) return;
+    let changed = false;
+    for (const [id, theirs] of Object.entries(stored)) {
+      if (!index.has(id)) continue;
+      const mine = load('srs.' + id, null);
+      if (!mine || (mine.at || 1) < theirs.at) { save('srs.' + id, theirs); changed = true; }
+    }
+    $('syncState').textContent = 'synced';
+    if (changed && !revealed) render();
+  } catch { $('syncState').textContent = 'offline'; }
+}
 function testKey() {
   const suffix = mainLessons.every(key => prefs.lessons.includes(key)) ? 'all' : [...prefs.lessons].sort().join('+');
   return 'test.' + prefs.direction + '.' + suffix;
@@ -271,7 +323,9 @@ function render() {
         if (latest.ids[latest.pos]===next.id) {latest.pos++;if(label==='Got it')latest.correct++;if(label==='Not learned yet')latest.unlearned=(latest.unlearned || 0)+1;save(testKey(),latest);}
       } else {
         const span=interval(records.get(next.id),label);
-        save('srs.'+next.id,{span,due:Date.now()+span});
+        const record={span,due:Date.now()+span,at:Date.now()};
+        save('srs.'+next.id,record);
+        sync({[next.id]:record});
       }
       revealed=false;render();
     }
@@ -290,5 +344,6 @@ $('review').onclick=()=>{prefs.mode='review';change();};
 $('test').onclick=()=>{prefs.mode='test';change();};
 $('direction').onchange=()=>{prefs.direction=$('direction').value;change();};
 window.addEventListener('storage',event=>{if(event.key?.startsWith(prefix))render();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync();}});
 render();
+sync();

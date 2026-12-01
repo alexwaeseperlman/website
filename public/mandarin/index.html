@@ -32,13 +32,14 @@ h1{margin:0;font-weight:400;text-transform:uppercase;color:var(--blue);font-size
 h2{font-weight:600;font-size:18px;margin:0}
 .muted{color:var(--grey)}
 [hidden]{display:none !important}
-button,select{font:inherit;font-size:16px;color:var(--ink)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
 button{background:var(--field);border:2px solid var(--outline);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px;transition:transform .08s,filter .08s}
 button:active{transform:scale(.96);filter:brightness(.93)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button.primary{background:var(--blue);border-color:var(--blue);color:var(--card);font-weight:600}
 button.link{border:0;background:none;padding:4px 6px;min-height:0;color:var(--blue);text-decoration:underline}
-select{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:8px 10px;min-height:44px;min-width:0;max-width:100%}
+select,#code{background:var(--card);border:2px solid var(--border);border-radius:8px;padding:8px 10px;min-height:44px;min-width:0;max-width:100%}
+#code{font-family:ui-monospace,Menlo,monospace;font-size:15px}
 .seg{display:inline-flex;border:2px solid var(--outline);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;padding:6px 12px;min-height:40px}
 .seg button[aria-pressed="true"]{background:var(--blue);color:var(--card);font-weight:600}
@@ -97,6 +98,7 @@ td input{accent-color:var(--blue);width:17px;height:17px;flex:none;margin:0}
 <div class="row settings">
   <label>Cards <select id="direction"><option value="both">Both ways</option><option value="read">Mandarin to English</option><option value="speak">English to Mandarin</option></select></label>
   <label>Voice <select id="voice"></select></label>
+  <label>Sync code <input id="code" size="14" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"> <span id="syncState"></span></label>
 </div>
 <p class="muted" id="storage" hidden>This browser won't let the page save anything, so progress is lost when you close it.</p>
 
