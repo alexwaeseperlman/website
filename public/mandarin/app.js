@@ -188,15 +188,17 @@ function localRecords() {
 // Sends the given records (everything, by default) and takes back whatever the server has that is newer.
 async function sync(records = localRecords()) {
   if (!online) { $('syncState').textContent = ''; return; }
-  const asked = code;
+  const asked = code, log = load('log', []);
   try {
     const response = await fetch(SB.url + '/rest/v1/rpc/mandarin_sync', {
       method: 'POST',
       headers: {apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json'},
-      body: JSON.stringify({p_code: asked, p_records: records})
+      body: JSON.stringify({p_code: asked, p_records: {...records, _log: log}})
     });
     if (!response.ok) throw new Error(response.status);
     const stored = await response.json();
+    const sent = new Set(log.map(entry => entry.card + entry.at));
+    save('log', load('log', []).filter(entry => !sent.has(entry.card + entry.at)));
     if (asked !== code) return;
     let changed = false;
     for (const [id, theirs] of Object.entries(stored)) {
@@ -445,6 +447,8 @@ function render() {
       } else {
         const record = schedule(records.get(next.id), label, Date.now(), true);
         save('srs.' + next.id, record);
+        // the history waits in localStorage until the server has it
+        save('log', [...load('log', []), {card: next.id, at: record.at, grade: label, span: record.span, s: record.s, d: record.d}]);
         sync({[next.id]: record});
       }
       revealed = false;
