@@ -1,0 +1,27 @@
+name: Keep Supabase awake
+
+# Supabase pauses Free plan projects after about a week with little database
+# activity. Every page that signs in or syncs (Turns, Burnside, Mandarin,
+# No Thanks, the training dashboard) shares the one "turns" project, so this
+# sends it one small read a day. It reads the public community levels table
+# with the same publishable key the pages already ship.
+on:
+  schedule:
+    - cron: "17 3 * * *"   # once a day, 03:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SB_URL: https://wgysofnocxigucqocxed.supabase.co
+      SB_KEY: sb_publishable_m9npQPFI2rwsFo40wY9FMg_rKHZxf80
+    steps:
+      - name: Read one community level
+        run: |
+          curl --fail-with-body -sS --retry 3 --retry-delay 20 \
+            "$SB_URL/rest/v1/turns_levels?select=id&limit=1" \
+            -H "apikey: $SB_KEY"
